@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Product Summaries - Prototype</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f3f3f3;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            padding: 20px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .breadcrumb {
+            color: #0176d3;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: 300;
+            color: #080707;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #706e6b;
+            margin-top: 8px;
+        }
+
+        .controls {
+            padding: 12px 20px;
+            background-color: white;
+            border-bottom: 1px solid #e5e5e5;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border: 1px solid #c9c7c5;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn:hover {
+            background-color: #f3f3f3;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            padding: 0 20px 20px 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead {
+            background-color: #fafaf9;
+            border-top: 1px solid #e5e5e5;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        th {
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 600;
+            color: #3e3e3c;
+            white-space: nowrap;
+        }
+
+        th.sortable {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        th.sortable:hover {
+            background-color: #f3f3f3;
+        }
+
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #e5e5e5;
+            color: #3e3e3c;
+        }
+
+        tr:hover {
+            background-color: #fafaf9;
+        }
+
+        .checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .link {
+            color: #0176d3;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .link:hover {
+            text-decoration: underline;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            background-color: #f3f3f3;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .currency {
+            text-align: right;
+        }
+
+        .row-number {
+            color: #706e6b;
+            padding-right: 12px;
+        }
+
+        .bundle-parent {
+            background-color: #f9f9f9;
+        }
+
+        .bundle-child {
+            background-color: #ffffff;
+        }
+
+        .bundle-indicator {
+            display: inline-block;
+            padding: 2px 8px;
+            background-color: #e8f4ff;
+            color: #0176d3;
+            border-radius: 3px;
+            font-size: 11px;
+            margin-left: 8px;
+            font-weight: 500;
+        }
+
+        .toggle-view {
+            padding: 12px 20px;
+            background-color: #f3f3f3;
+            border-bottom: 1px solid #e5e5e5;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .toggle-btn {
+            padding: 8px 16px;
+            border: 1px solid #c9c7c5;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .toggle-btn.active {
+            background: #0176d3;
+            color: white;
+            border-color: #0176d3;
+        }
+
+        .info-banner {
+            margin: 12px 20px;
+            padding: 12px;
+            background-color: #fff6e5;
+            border-left: 4px solid #ffb75d;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #3e3e3c;
+        }
+
+        .row-actions {
+            text-align: right;
+        }
+
+        .action-icon {
+            color: #706e6b;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .action-icon:hover {
+            color: #0176d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="breadcrumb">Order Summaries > T1gen-Demo11 - 936</div>
+            <h1 class="title">Order Product Summaries</h1>
+            <div class="subtitle">3 items • Updated a few seconds ago</div>
+        </div>
+
+        <div class="toggle-view">
+            <span style="font-size: 13px; color: #3e3e3c;">View:</span>
+            <button class="toggle-btn" onclick="toggleView('without-bundles')">Without Bundles</button>
+            <button class="toggle-btn active" onclick="toggleView('with-bundles')">With Bundles</button>
+        </div>
+
+        <div class="info-banner" id="bundle-info">
+            <strong>Bundle View Active:</strong> Products with bundle relationships are displayed with the "Main Order Product Summary" column showing parent bundle associations.
+        </div>
+
+        <div class="controls">
+            <button class="btn">⚙️</button>
+            <button class="btn">↻</button>
+            <button class="btn">⚡</button>
+            <button class="btn">🔍</button>
+        </div>
+
+        <div class="table-container">
+            <table id="product-table">
+                <thead>
+                    <tr>
+                        <th style="width: 30px;"></th>
+                        <th style="width: 40px;" class="row-number">#</th>
+                        <th class="sortable">Name ▼</th>
+                        <th class="sortable">Status ▼</th>
+                        <th class="sortable">Quantity ▼</th>
+                        <th class="sortable">Unit Price ▼</th>
+                        <th class="sortable">Line Adjustm... ▼</th>
+                        <th class="sortable">Tax ▼</th>
+                        <th class="sortable">Line Total ▼</th>
+                        <th class="sortable bundle-column">Main Order Product Summary ▼</th>
+                        <th style="width: 50px;"></th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    <tr class="bundle-parent">
+                        <td><input type="checkbox" class="checkbox"></td>
+                        <td class="row-number">1</td>
+                        <td>
+                            <a href="#" class="link">WOMEN'S TORPEDO JACKET 2</a>
+                            <span class="bundle-indicator">BUNDLE</span>
+                        </td>
+                        <td><span class="status-badge">Ordered</span></td>
+                        <td>1</td>
+                        <td class="currency">$800.00</td>
+                        <td class="currency">$0.00</td>
+                        <td class="currency">$38.42</td>
+                        <td class="currency">$840.00</td>
+                        <td><a href="#" class="link">WOMEN'S TORPEDO JACKET 1</a></td>
+                        <td class="row-actions"><span class="action-icon">⊙</span></td>
+                    </tr>
+                    <tr class="bundle-child">
+                        <td><input type="checkbox" class="checkbox"></td>
+                        <td class="row-number">2</td>
+                        <td>
+                            <a href="#" class="link">WOMEN'S TORPEDO JACKET 1</a>
+                        </td>
+                        <td><span class="status-badge">Ordered</span></td>
+                        <td>1</td>
+                        <td class="currency">$200.00</td>
+                        <td class="currency">$0.00</td>
+                        <td class="currency">$8.42</td>
+                        <td class="currency">$210.00</td>
+                        <td></td>
+                        <td class="row-actions"><span class="action-icon">⊙</span></td>
+                    </tr>
+                    <tr class="bundle-child">
+                        <td><input type="checkbox" class="checkbox"></td>
+                        <td class="row-number">3</td>
+                        <td><a href="#" class="link">Shipping</a></td>
+                        <td><span class="status-badge">Ordered</span></td>
+                        <td>1</td>
+                        <td class="currency">$200.00</td>
+                        <td class="currency">$0.00</td>
+                        <td class="currency">$10.00</td>
+                        <td class="currency">$210.00</td>
+                        <td></td>
+                        <td class="row-actions"><span class="action-icon">⊙</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const dataWithBundles = [
+            {
+                id: 1,
+                name: "WOMEN'S TORPEDO JACKET 2",
+                status: "Ordered",
+                quantity: 1,
+                unitPrice: 800.00,
+                lineAdjustment: 0.00,
+                tax: 38.42,
+                lineTotal: 840.00,
+                mainProduct: "WOMEN'S TORPEDO JACKET 1",
+                isBundle: true
+            },
+            {
+                id: 2,
+                name: "WOMEN'S TORPEDO JACKET 1",
+                status: "Ordered",
+                quantity: 1,
+                unitPrice: 200.00,
+                lineAdjustment: 0.00,
+                tax: 8.42,
+                lineTotal: 210.00,
+                mainProduct: null,
+                isBundle: false
+            },
+            {
+                id: 3,
+                name: "Shipping",
+                status: "Ordered",
+                quantity: 1,
+                unitPrice: 200.00,
+                lineAdjustment: 0.00,
+                tax: 10.00,
+                lineTotal: 210.00,
+                mainProduct: null,
+                isBundle: false
+            }
+        ];
+
+        const dataWithoutBundles = [
+            {
+                id: 1,
+                name: "WOMEN'S TORPEDO JACKET 2",
+                status: "Ordered",
+                quantity: 1,
+                unitPrice: 800.00,
+                lineAdjustment: 0.00,
+                tax: 38.42,
+                lineTotal: 840.00,
+                mainProduct: null,
+                isBundle: false
+            },
+            {
+                id: 2,
+                name: "WOMEN'S TORPEDO JACKET 1",
+                status: "Ordered",
+                quantity: 1,
+                unitPrice: 200.00,
+                lineAdjustment: 0.00,
+                tax: 8.42,
+                lineTotal: 210.00,
+                mainProduct: null,
+                isBundle: false
+            },
+            {
+                id: 3,
+                name: "Shipping",
+                status: "Ordered",
+                quantity: 1,
+                unitPrice: 200.00,
+                lineAdjustment: 0.00,
+                tax: 10.00,
+                lineTotal: 210.00,
+                mainProduct: null,
+                isBundle: false
+            }
+        ];
+
+        let currentView = 'with-bundles';
+
+        function formatCurrency(value) {
+            return `$${value.toFixed(2)}`;
+        }
+
+        function renderTable(data, showBundleColumn) {
+            const tbody = document.getElementById('table-body');
+            const bundleInfo = document.getElementById('bundle-info');
+            const bundleColumn = document.querySelectorAll('.bundle-column');
+
+            tbody.innerHTML = '';
+
+            data.forEach((item, index) => {
+                const rowClass = item.isBundle ? 'bundle-parent' : 'bundle-child';
+                const bundleIndicator = item.isBundle ? '<span class="bundle-indicator">BUNDLE</span>' : '';
+                const mainProductCell = showBundleColumn && item.mainProduct
+                    ? `<a href="#" class="link">${item.mainProduct}</a>`
+                    : '';
+
+                const bundleColumnHtml = showBundleColumn
+                    ? `<td>${mainProductCell}</td>`
+                    : '';
+
+                const row = `
+                    <tr class="${rowClass}">
+                        <td><input type="checkbox" class="checkbox"></td>
+                        <td class="row-number">${index + 1}</td>
+                        <td>
+                            <a href="#" class="link">${item.name}</a>
+                            ${bundleIndicator}
+                        </td>
+                        <td><span class="status-badge">${item.status}</span></td>
+                        <td>${item.quantity}</td>
+                        <td class="currency">${formatCurrency(item.unitPrice)}</td>
+                        <td class="currency">${formatCurrency(item.lineAdjustment)}</td>
+                        <td class="currency">${formatCurrency(item.tax)}</td>
+                        <td class="currency">${formatCurrency(item.lineTotal)}</td>
+                        ${bundleColumnHtml}
+                        <td class="row-actions"><span class="action-icon">⊙</span></td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+
+            bundleInfo.style.display = showBundleColumn ? 'block' : 'none';
+            bundleColumn.forEach(col => {
+                col.style.display = showBundleColumn ? 'table-cell' : 'none';
+            });
+        }
+
+        function toggleView(view) {
+            currentView = view;
+
+            document.querySelectorAll('.toggle-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            if (view === 'with-bundles') {
+                renderTable(dataWithBundles, true);
+            } else {
+                renderTable(dataWithoutBundles, false);
+            }
+        }
+
+        renderTable(dataWithBundles, true);
+    </script>
+</body>
+</html>
